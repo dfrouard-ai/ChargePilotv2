@@ -1,9 +1,11 @@
+
 name: Build ChargePilot APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,13 +29,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      -       - name: Set up Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platforms;android-35 build-tools;35.0.0'"
+
+      - name: Install Android packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract Android project
-        run: unzip -q ChargePilot-Android-V2.0.zip -d extracted
+        run: |
+          unzip -q ChargePilot-Android-V2.0.zip -d extracted
 
       - name: Build APK
         run: |
@@ -42,6 +47,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChargePilot-debug-apk
-          path: extracted/ChargePilot-Android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: ChargePilot-APK
+          path: extracted/ChargePilot-Android/app/build/outputs/apk/debug/*.apk
